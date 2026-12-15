@@ -24,6 +24,8 @@ DB(SQLite)와 사진·동영상을 디스크에 저장하므로 **지워지지 �
 
 - 볼륨을 `/data`에 연결한다
 - `SITE_URL`: 실제 주소 (예: `https://...`)
+- 동영상은 S3 호환 저장 버킷에 둔다: `BUCKET_NAME`, `BUCKET_ENDPOINT`, `BUCKET_KEY_ID`, `BUCKET_SECRET`, `BUCKET_REGION`. 없으면 디스크(`DATA_DIR`)에 저장한다. 켤 때 디스크에 남은 동영상을 버킷으로 옮긴다(`scripts/move-videos.ts`)
+- `ffmpeg`가 있어야 대표 그림을 서버에서 뽑고 MKV·AVI 같은 형식을 MP4로 바꾼다. 다른 곳에 있으면 `FFMPEG`로 경로를 준다
 - `DEMO_LOGIN`은 넣지 않는다. 넣으면 누구나 비밀번호 없이 시연 계정으로 들어온다
 
 ## 발표 시연 순서 (약 3분)

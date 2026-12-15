@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SharePanel, VisitBeacon } from "@/components/card-panel";
+import { Converting } from "@/components/converting";
 import { Submit } from "@/components/forms";
 import { Setlist, bandHref, inkVars } from "@/components/ui";
 import { addComment, deleteComment, deleteRecord, report, toggleLike } from "@/lib/actions";
@@ -9,6 +10,7 @@ import { getUser } from "@/lib/auth";
 import { ago, dotDate, longDate } from "@/lib/format";
 import { commentsOf, didLike, recordById } from "@/lib/queries";
 import { coverOf, isVideo } from "@/lib/media";
+import { videoState } from "@/lib/video";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 type P = { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string; from?: string }> };
@@ -35,7 +37,8 @@ export default async function RecordPage({ params, searchParams }: P) {
       <section className="record-media">
         {q.new && mine && <h2 className="made">공연 기록을 올렸어요</h2>}
         {r.photos.map((m, i) => isVideo(m)
-          ? <video key={m} src={`/uploads/${m}`} poster={`/uploads/${coverOf(m)}`} controls playsInline preload="metadata" />
+          ? videoState(m) !== "ready" ? <Converting key={m} cover={`/uploads/${coverOf(m)}`} failed={videoState(m) === "failed"} />
+          : <video key={m} src={`/uploads/${m}`} poster={`/uploads/${coverOf(m)}`} controls playsInline preload="metadata" />
           : <a key={m} href={`/uploads/${m}`} target="_blank"><img src={`/uploads/${m}`} alt={`공연 사진 ${i + 1}`} loading={i ? "lazy" : undefined} /></a>)}
       </section>
       <article>

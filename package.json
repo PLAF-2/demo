@@ -3,16 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "serve": "node scripts/seed.ts && next start",
+    "serve": "node scripts/move-videos.ts && node scripts/seed.ts && next start",
     "seed": "node scripts/seed.ts",
     "reset": "node scripts/seed.ts --reset"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/lib-storage": "^3.1190.0",
+    "@aws-sdk/s3-request-presigner": "^3.1190.0",
     "@fontsource/gasoek-one": "^5.3.1",
     "@fontsource/gowun-batang": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",

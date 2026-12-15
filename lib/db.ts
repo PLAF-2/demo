@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS tickets (
   show_id TEXT REFERENCES shows(id) ON DELETE SET NULL, date TEXT NOT NULL, time TEXT, venue TEXT NOT NULL, title TEXT,
   photo TEXT, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS tickets_user ON tickets(user_id);
+CREATE TABLE IF NOT EXISTS videos (
+  name TEXT PRIMARY KEY, user_id TEXT NOT NULL, source TEXT NOT NULL, size INTEGER NOT NULL, upload_id TEXT,
+  status TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS reports (
   user_id TEXT NOT NULL REFERENCES users(id), target_id TEXT NOT NULL, PRIMARY KEY (user_id, target_id));
 CREATE TABLE IF NOT EXISTS metrics (

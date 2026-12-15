@@ -2,7 +2,8 @@ import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/auth";
 import { get, newId, now, run, tx } from "@/lib/db";
 import { MAX_MEDIA } from "@/lib/media";
-import { removeMedia, savePhoto, saveVideo } from "@/lib/upload";
+import { picked, removeMedia, savePhoto } from "@/lib/upload";
+import { type VideoRow, attachVideo, makeCover, myVideo } from "@/lib/video";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -19,23 +20,28 @@ export async function POST(req: Request) {
   if (!get("SELECT 1 x FROM shows WHERE id = ?", showId)) return fail("공연을 찾을 수 없어요.", 404);
   const caption = String(f.get("caption") ?? "").trim().slice(0, 1000);
 
-  // 문자열은 이미 올라간 파일, 파일은 새로 올린 것. 새 동영상마다 화면에서 뽑은 대표 그림이 poster로 같은 순서로 온다.
+  // 문자열은 이미 기록에 있던 파일이거나 방금 /api/videos로 올린 내 동영상, 파일은 새 사진이다.
+  // 브라우저가 대표 그림을 뽑은 동영상은 poster:<이름>으로 그림이 함께 온다.
   const oldMedia: string[] = old ? JSON.parse(old.photos) : [];
-  const posters = f.getAll("poster").filter((p): p is File => typeof p !== "string");
   const added: string[] = [];
+  const videos: VideoRow[] = [];
   const media: string[] = [];
   try {
     for (const m of f.getAll("media").slice(0, MAX_MEDIA)) {
-      if (typeof m === "string") { if (oldMedia.includes(m)) media.push(m); continue; }
-      const name = m.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(m.name)
-        ? await saveVideo(m, posters.shift() ?? (() => { throw new Error("poster"); })())
-        : await savePhoto(m);
-      added.push(name);
-      media.push(name);
+      if (typeof m !== "string") { const name = await savePhoto(m); added.push(name); media.push(name); continue; }
+      if (media.includes(m)) continue;
+      if (oldMedia.includes(m)) { media.push(m); continue; }
+      const v = myVideo(m, me.id);
+      if (v?.status !== "uploaded") throw new Error("video");
+      await makeCover(v, picked(f.get(`poster:${m}`)));
+      videos.push(v);
+      media.push(m);
     }
   } catch (e) {
     await removeMedia(added);
-    return fail(e instanceof Error && e.message === "size" ? "파일이 너무 커요. 사진은 12MB, 동영상은 300MB까지 올릴 수 있어요." : "읽지 못한 파일이 있어요. 사진은 JPG·PNG, 동영상은 MP4·MOV·WEBM으로 올려 주세요.");
+    const why = e instanceof Error ? e.message : "";
+    if ((e as NodeJS.ErrnoException)?.code === "ENOSPC") { console.error("저장 공간 부족", e); return fail("사이트의 저장 공간이 다 차서 올리지 못했어요.", 507); }
+    return fail(why === "size" ? "사진이 너무 커요. 사진은 12MB까지 올릴 수 있어요." : why === "video" ? "동영상이 다 올라오지 않았어요. 동영상을 빼고 다시 골라 주세요." : "읽지 못한 사진이 있어요. JPG·PNG로 올려 주세요.");
   }
   if (!media.length) return fail("사진이나 동영상을 하나 이상 올려 주세요.");
 
@@ -47,6 +53,7 @@ export async function POST(req: Request) {
       run("INSERT OR IGNORE INTO attendances VALUES (?, ?)", me.id, showId);
     }
   });
+  videos.forEach(attachVideo);
   if (old) await removeMedia(oldMedia.filter((p) => !media.includes(p)));
   revalidatePath("/", "layout");
   return Response.json({ id });

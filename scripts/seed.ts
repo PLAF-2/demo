@@ -32,7 +32,7 @@ if (reset) {
   console.log("백업:", dir);
 }
 tx(() => {
-  if (reset) for (const t of ["metrics", "reports", "attendances", "comments", "reactions", "records", "tickets", "shows", "events", "bands", "sessions", "users"]) run(`DELETE FROM ${t}`);
+  if (reset) for (const t of ["metrics", "reports", "attendances", "comments", "reactions", "records", "videos", "tickets", "shows", "events", "bands", "sessions", "users"]) run(`DELETE FROM ${t}`);
   run("INSERT INTO users VALUES ('system', 'system@example.invalid', NULL, '기본 목록', 1, ?)", now());
   DEMO_USERS.forEach((name, i) => run("INSERT INTO users VALUES (?, ?, NULL, ?, 1, ?)", newId(), `demo${i + 1}@example.invalid`, name, new Date(Date.now() + i).toISOString()));
   BANDS.forEach(([name, aliases, ink], i) => {
