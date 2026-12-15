@@ -1,0 +1,31 @@
+{
+  "name": "band-live-archive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "serve": "node scripts/seed.ts && next start",
+    "seed": "node scripts/seed.ts",
+    "reset": "node scripts/seed.ts --reset"
+  },
+  "dependencies": {
+    "@fontsource/gasoek-one": "^5.3.1",
+    "@fontsource/gowun-batang": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "next": "^16.5.1",
+    "pretendard": "^1.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
